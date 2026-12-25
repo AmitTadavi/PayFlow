@@ -46,6 +46,13 @@ public class GlobalExceptionHandler {
                 .body(ApiErrorResponse.validation(HttpStatus.BAD_REQUEST.value(), "Validation failed", request.getRequestURI(), fieldErrors));
     }
 
+    @ExceptionHandler(WalletFrozenException.class)
+    public ResponseEntity<ApiErrorResponse> handleWalletFrozen(
+            WalletFrozenException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage(), request.getRequestURI()));
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiErrorResponse> handleIllegalArgument(
             IllegalArgumentException ex, HttpServletRequest request) {

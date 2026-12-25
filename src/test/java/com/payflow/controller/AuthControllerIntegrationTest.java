@@ -1,6 +1,9 @@
 package com.payflow.controller;
 
+import com.payflow.repository.LedgerEntryRepository;
 import com.payflow.repository.UserRepository;
+import com.payflow.repository.WalletRepository;
+import com.payflow.repository.WalletTransactionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,10 +34,24 @@ class AuthControllerIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
+    private WalletRepository walletRepository;
+
+    @Autowired
+    private WalletTransactionRepository transactionRepository;
+
+    @Autowired
+    private LedgerEntryRepository ledgerEntryRepository;
+
+    @Autowired
     private ObjectMapper objectMapper;
 
     @BeforeEach
-    void cleanUsers() {
+    void cleanDatabase() {
+        ledgerEntryRepository.deleteAll();
+        transactionRepository.deleteAll();
+        walletRepository.findAll().stream()
+                .filter(w -> w.getOwner() != null)
+                .forEach(walletRepository::delete);
         userRepository.deleteAll();
     }
 
@@ -80,7 +97,7 @@ class AuthControllerIntegrationTest {
                 .andReturn();
 
         JsonNode body = objectMapper.readTree(loginResult.getResponse().getContentAsString());
-        String token = body.get("accessToken").asText();
+        String token = body.get("accessToken").asString();
 
         // /api/auth/me works with valid Bearer token
         mockMvc.perform(get("/api/auth/me")

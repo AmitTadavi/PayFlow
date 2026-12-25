@@ -42,6 +42,9 @@ class AuthServiceTest {
     @Mock
     private AuthenticationManager authenticationManager;
 
+    @Mock
+    private WalletService walletService;
+
     @InjectMocks
     private AuthService authService;
 
@@ -60,6 +63,7 @@ class AuthServiceTest {
 
         AuthResponse response = authService.register(request);
 
+        verify(walletService).createUserWallet(any(User.class));
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
         User saved = userCaptor.getValue();

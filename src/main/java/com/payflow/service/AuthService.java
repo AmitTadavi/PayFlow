@@ -25,16 +25,19 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+    private final WalletService walletService;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            AuthenticationManager authenticationManager) {
+            AuthenticationManager authenticationManager,
+            WalletService walletService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.authenticationManager = authenticationManager;
+        this.walletService = walletService;
     }
 
     @Transactional
@@ -52,6 +55,7 @@ public class AuthService {
                 Role.USER
         );
         User saved = userRepository.save(user);
+        walletService.createUserWallet(saved);
 
         String token = jwtService.generateToken(saved.getId(), saved.getEmail(), saved.getRole().name());
         return AuthResponse.bearer(token, jwtService.getExpirationMs(), UserResponse.from(saved));
