@@ -1,5 +1,6 @@
 package com.payflow.controller;
 
+import com.payflow.repository.IdempotencyRecordRepository;
 import com.payflow.repository.LedgerEntryRepository;
 import com.payflow.repository.UserRepository;
 import com.payflow.repository.WalletRepository;
@@ -43,10 +44,14 @@ class AuthControllerIntegrationTest {
     private LedgerEntryRepository ledgerEntryRepository;
 
     @Autowired
+    private IdempotencyRecordRepository idempotencyRecordRepository;
+
+    @Autowired
     private ObjectMapper objectMapper;
 
     @BeforeEach
     void cleanDatabase() {
+        idempotencyRecordRepository.deleteAll();
         ledgerEntryRepository.deleteAll();
         transactionRepository.deleteAll();
         walletRepository.findAll().stream()

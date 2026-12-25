@@ -67,15 +67,16 @@ public class WalletService {
     @Transactional
     public TransactionResponse topUp(String email, TopUpRequest request) {
         User user = findUserByEmail(email);
-        Wallet userWalletRef = walletRepository.findByOwnerId(user.getId())
+        Long userWalletId = walletRepository.findIdByOwnerId(user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Wallet not found for user"));
-        Wallet fundingWalletRef = walletRepository.findByWalletCode(Wallet.SYSTEM_FUNDING_CODE)
+        Long fundingWalletId = walletRepository.findIdByWalletCode(Wallet.SYSTEM_FUNDING_CODE)
                 .orElseThrow(() -> new IllegalStateException("System funding wallet is not initialized"));
 
+        // Fetch scalar IDs first so Hibernate's L1 cache holds no stale Wallet version before FOR UPDATE.
         // Lock wallets in deterministic ascending ID order to prevent deadlocks.
-        Wallet[] locked = lockInOrder(fundingWalletRef.getId(), userWalletRef.getId());
-        Wallet fundingWallet = locked[0].getId().equals(fundingWalletRef.getId()) ? locked[0] : locked[1];
-        Wallet userWallet = locked[0].getId().equals(userWalletRef.getId()) ? locked[0] : locked[1];
+        Wallet[] locked = lockInOrder(fundingWalletId, userWalletId);
+        Wallet fundingWallet = locked[0].getId().equals(fundingWalletId) ? locked[0] : locked[1];
+        Wallet userWallet = locked[0].getId().equals(userWalletId) ? locked[0] : locked[1];
 
         if (userWallet.getStatus() == WalletStatus.FROZEN) {
             throw new WalletFrozenException(userWallet.getWalletCode());
