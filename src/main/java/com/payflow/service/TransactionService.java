@@ -18,11 +18,13 @@ import com.payflow.exception.IdempotencyConflictException;
 import com.payflow.exception.InsufficientFundsException;
 import com.payflow.exception.ResourceNotFoundException;
 import com.payflow.exception.WalletFrozenException;
+import com.payflow.notification.TransactionCompletedEvent;
 import com.payflow.repository.IdempotencyRecordRepository;
 import com.payflow.repository.LedgerEntryRepository;
 import com.payflow.repository.UserRepository;
 import com.payflow.repository.WalletRepository;
 import com.payflow.repository.WalletTransactionRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -52,6 +54,7 @@ public class TransactionService {
     private final IdempotencyRecordRepository idempotencyRecordRepository;
     private final TransactionTemplate transactionTemplate;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     public record TransferExecutionResult(TransactionResponse response, boolean replayed) {
     }
@@ -63,7 +66,8 @@ public class TransactionService {
             LedgerEntryRepository ledgerEntryRepository,
             IdempotencyRecordRepository idempotencyRecordRepository,
             TransactionTemplate transactionTemplate,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            ApplicationEventPublisher eventPublisher) {
         this.userRepository = userRepository;
         this.walletRepository = walletRepository;
         this.transactionRepository = transactionRepository;
@@ -71,6 +75,7 @@ public class TransactionService {
         this.idempotencyRecordRepository = idempotencyRecordRepository;
         this.transactionTemplate = transactionTemplate;
         this.objectMapper = objectMapper;
+        this.eventPublisher = eventPublisher;
     }
 
     public TransferExecutionResult transfer(String senderEmail, TransferRequest request, String rawIdempotencyKey) {
@@ -182,6 +187,20 @@ public class TransactionService {
                 requestHash,
                 200,
                 serializedResponse
+        ));
+
+        Long recipientUserId = recipientWallet.getOwner() != null ? recipientWallet.getOwner().getId() : null;
+        eventPublisher.publishEvent(new TransactionCompletedEvent(
+                savedTx.getReferenceId(),
+                savedTx.getType().name(),
+                amount,
+                senderWallet.getCurrency(),
+                sender.getId(),
+                senderWallet.getWalletCode(),
+                recipientUserId,
+                recipientWallet.getWalletCode(),
+                description,
+                savedTx.getCreatedAt()
         ));
 
         return new TransferExecutionResult(response, false);

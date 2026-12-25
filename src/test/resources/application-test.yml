@@ -27,3 +27,5 @@ payflow:
   rate-limit:
     enabled: true
     redis-enabled: false
+  kafka:
+    enabled: false

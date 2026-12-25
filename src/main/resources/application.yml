@@ -30,6 +30,14 @@ spring:
 
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
 management:
   endpoints:
@@ -58,3 +66,11 @@ payflow:
     top-up-limit: ${PAYFLOW_RATE_LIMIT_TOP_UP:20}
     transfer-limit: ${PAYFLOW_RATE_LIMIT_TRANSFER:20}
     fail-open: ${PAYFLOW_RATE_LIMIT_FAIL_OPEN:true}
+  kafka:
+    enabled: ${PAYFLOW_KAFKA_ENABLED:true}
+    transactions-topic: ${PAYFLOW_KAFKA_TRANSACTIONS_TOPIC:payflow.transactions}
+    notification-group: ${PAYFLOW_KAFKA_NOTIFICATION_GROUP:payflow-notifications}
+  seed:
+    admin-enabled: ${PAYFLOW_SEED_ADMIN_ENABLED:false}
+    admin-email: ${PAYFLOW_ADMIN_EMAIL:admin@payflow.local}
+    admin-password: ${PAYFLOW_ADMIN_PASSWORD:}

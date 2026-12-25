@@ -6,6 +6,7 @@ import com.payflow.entity.Wallet;
 import com.payflow.entity.WalletStatus;
 import com.payflow.repository.IdempotencyRecordRepository;
 import com.payflow.repository.LedgerEntryRepository;
+import com.payflow.repository.NotificationRepository;
 import com.payflow.repository.UserRepository;
 import com.payflow.repository.WalletRepository;
 import com.payflow.repository.WalletTransactionRepository;
@@ -57,8 +58,12 @@ class WalletControllerIntegrationTest {
     @Autowired
     private IdempotencyRecordRepository idempotencyRecordRepository;
 
+    @Autowired
+    private NotificationRepository notificationRepository;
+
     @BeforeEach
     void resetUserData() {
+        notificationRepository.deleteAll();
         idempotencyRecordRepository.deleteAll();
         ledgerEntryRepository.deleteAll();
         transactionRepository.deleteAll();

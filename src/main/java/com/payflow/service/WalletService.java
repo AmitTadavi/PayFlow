@@ -14,10 +14,12 @@ import com.payflow.entity.WalletStatus;
 import com.payflow.entity.WalletTransaction;
 import com.payflow.exception.ResourceNotFoundException;
 import com.payflow.exception.WalletFrozenException;
+import com.payflow.notification.TransactionCompletedEvent;
 import com.payflow.repository.LedgerEntryRepository;
 import com.payflow.repository.UserRepository;
 import com.payflow.repository.WalletRepository;
 import com.payflow.repository.WalletTransactionRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,16 +34,19 @@ public class WalletService {
     private final UserRepository userRepository;
     private final WalletTransactionRepository transactionRepository;
     private final LedgerEntryRepository ledgerEntryRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public WalletService(
             WalletRepository walletRepository,
             UserRepository userRepository,
             WalletTransactionRepository transactionRepository,
-            LedgerEntryRepository ledgerEntryRepository) {
+            LedgerEntryRepository ledgerEntryRepository,
+            ApplicationEventPublisher eventPublisher) {
         this.walletRepository = walletRepository;
         this.userRepository = userRepository;
         this.transactionRepository = transactionRepository;
         this.ledgerEntryRepository = ledgerEntryRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -110,6 +115,19 @@ public class WalletService {
                 savedTx, userWallet, EntryDirection.CREDIT, amount, userBalanceAfter
         );
         ledgerEntryRepository.saveAll(List.of(debitEntry, creditEntry));
+
+        eventPublisher.publishEvent(new TransactionCompletedEvent(
+                savedTx.getReferenceId(),
+                savedTx.getType().name(),
+                amount,
+                userWallet.getCurrency(),
+                null,
+                fundingWallet.getWalletCode(),
+                user.getId(),
+                userWallet.getWalletCode(),
+                description,
+                savedTx.getCreatedAt()
+        ));
 
         return TransactionResponse.from(savedTx, userBalanceAfter);
     }

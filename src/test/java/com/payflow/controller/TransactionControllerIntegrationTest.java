@@ -6,6 +6,7 @@ import com.payflow.entity.Wallet;
 import com.payflow.exception.InsufficientFundsException;
 import com.payflow.repository.IdempotencyRecordRepository;
 import com.payflow.repository.LedgerEntryRepository;
+import com.payflow.repository.NotificationRepository;
 import com.payflow.repository.UserRepository;
 import com.payflow.repository.WalletRepository;
 import com.payflow.repository.WalletTransactionRepository;
@@ -71,11 +72,15 @@ class TransactionControllerIntegrationTest {
     @Autowired
     private IdempotencyRecordRepository idempotencyRecordRepository;
 
+    @Autowired
+    private NotificationRepository notificationRepository;
+
     private record UserSession(String email, String token, String walletCode) {
     }
 
     @BeforeEach
     void resetDatabase() {
+        notificationRepository.deleteAll();
         idempotencyRecordRepository.deleteAll();
         ledgerEntryRepository.deleteAll();
         transactionRepository.deleteAll();
