@@ -72,7 +72,9 @@ On Windows PowerShell:
 
 The `test` profile runs Flyway migrations against an in-memory H2 database in MySQL mode, with Redis and Kafka auto-configurations disabled (`NoOpRateLimiter` / `NoOpTransactionEventPublisher`). Redis Lua-script logic, the rate-limit servlet filter, and the Kafka producer/consumer JSON pipeline are covered with unit tests.
 
-> **Verification Note:** All unit, integration, and multi-threaded concurrency tests pass locally on H2 + Mockito. End-to-end verification against live Docker containers (MySQL, Redis, Kafka) should be run via `docker compose up -d` once Docker Desktop is installed.
+> **Verification Note:** All 27 unit, integration, and multi-threaded concurrency tests pass on H2 + Mockito (`./mvnw -B test`, verified in GitHub Actions CI). In addition, PayFlow has been verified **end-to-end against live Docker Compose containers** (`mysql:8.0`, `redis:7-alpine`, `apache/kafka:3.8.0`): Flyway `V1`–`V3` migrations, registration/login, simulated top-up, P2P transfer + idempotency replay (`X-Idempotency-Replayed: true`), live Kafka `TRANSFER_RECEIVED` notification delivery, live Redis Lua-script rate limiting (`429 Too Many Requests` + `Retry-After`), and `/api/admin/reconciliation` (`ledgerBalanced: true`, `walletBalancesZero: true`).
+>
+> *Port tip:* If local port `3306` is already occupied by a native MySQL service, set `MYSQL_HOST_PORT=3307` in `.env` and update `SPRING_DATASOURCE_URL` accordingly.
 
 ## API Reference
 
