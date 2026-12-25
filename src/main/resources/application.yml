@@ -50,3 +50,11 @@ payflow:
   jwt:
     secret: ${PAYFLOW_JWT_SECRET}
     expiration-ms: ${PAYFLOW_JWT_EXPIRATION_MS:3600000}
+  rate-limit:
+    enabled: ${PAYFLOW_RATE_LIMIT_ENABLED:true}
+    redis-enabled: ${PAYFLOW_RATE_LIMIT_REDIS_ENABLED:true}
+    window-seconds: ${PAYFLOW_RATE_LIMIT_WINDOW_SECONDS:60}
+    auth-limit: ${PAYFLOW_RATE_LIMIT_AUTH:10}
+    top-up-limit: ${PAYFLOW_RATE_LIMIT_TOP_UP:20}
+    transfer-limit: ${PAYFLOW_RATE_LIMIT_TRANSFER:20}
+    fail-open: ${PAYFLOW_RATE_LIMIT_FAIL_OPEN:true}

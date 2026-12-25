@@ -24,3 +24,6 @@ payflow:
   jwt:
     secret: test-only-secret-key-that-is-at-least-32-bytes-long
     expiration-ms: 3600000
+  rate-limit:
+    enabled: true
+    redis-enabled: false
